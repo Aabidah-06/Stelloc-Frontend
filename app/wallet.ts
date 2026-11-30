@@ -1,0 +1,9 @@
+"use client";
+export const TESTNET_PASSPHRASE = "Test SDF Network ; September 2015";
+type WalletError = { message?: string };
+type WalletApi = { isConnected(): Promise<{ isConnected: boolean; error?: WalletError }>; requestAccess(): Promise<{ address?: string; error?: WalletError }>; getNetwork?(): Promise<{ networkPassphrase?: string; error?: WalletError }>; signTransaction(xdr: string, options: { networkPassphrase: string; address: string }): Promise<{ signedTxXdr?: string; error?: WalletError }>; disconnect?(): Promise<void> };
+declare global { interface Window { freighterApi?: WalletApi } }
+const errorMessage = (error?: WalletError) => error?.message ?? "The wallet request was rejected or could not be completed.";
+function wallet(): WalletApi { if (!window.freighterApi) throw new Error("Freighter/Varial wallet was not found. Install it, then try again."); return window.freighterApi; }
+export async function connectWallet() { const api = wallet(); const connected = await api.isConnected(); if (connected.error || !connected.isConnected) throw new Error(connected.error ? errorMessage(connected.error) : "Freighter/Varial is not connected."); const access = await api.requestAccess(); if (access.error || !access.address) throw new Error(errorMessage(access.error)); const network = await api.getNetwork?.(); if (network?.error) throw new Error(errorMessage(network.error)); if (network?.networkPassphrase && network.networkPassphrase !== TESTNET_PASSPHRASE) throw new Error("Wrong network: switch your wallet to Stellar Testnet before signing."); return access.address; }
+export async function signPreparedTransaction(xdr: string, address: string) { const result = await wallet().signTransaction(xdr, { networkPassphrase: TESTNET_PASSPHRASE, address }); if (result.error || !result.signedTxXdr) throw new Error(errorMessage(result.error)); return result.signedTxXdr; }

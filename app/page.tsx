@@ -1,3 +1,9 @@
+"use client";
+
+import { useState } from "react";
+
+import { WalletButton } from "./wallet-button";
+
 const allocations = [
   { name: "Education grant", code: "EDU-2026", balance: "$124,500", limit: "$5,000", status: "Active" },
   { name: "Healthcare programme", code: "HLT-2026", balance: "$78,200", limit: "$3,500", status: "Active" },
@@ -10,6 +16,7 @@ const requests = [
 ];
 
 export default function Home() {
+  const [account, setAccount] = useState<string>();
   return (
     <main className="shell">
       <aside className="sidebar">
@@ -28,7 +35,7 @@ export default function Home() {
       <section className="content">
         <header>
           <div><p className="eyebrow">Monday, 30 November</p><h1>Good morning, Amina.</h1></div>
-          <button className="wallet">Connect wallet</button>
+          {account ? <button className="wallet" onClick={() => setAccount(undefined)}>Testnet · {account.slice(0, 6)}…{account.slice(-4)} · Disconnect</button> : <WalletButton onConnected={setAccount} />}
         </header>
 
         <section id="overview" className="hero" aria-labelledby="treasury-title">
