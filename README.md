@@ -22,7 +22,23 @@ and a wallet for user signatures. It will never contain a treasury private key.
 Its contract surface is documented in
 [Stelloc Contracts](https://github.com/Stellocation/Stelloc-Contracts).
 
-## Planned stack
+## Local development
+
+Requires Node.js 22 or newer.
+
+```sh
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000`. Verify production readiness with:
+
+```sh
+npm run lint
+npm run build
+```
+
+## Stack
 
 Next.js, TypeScript, Tailwind CSS, Stellar JavaScript SDK, and a Stellar wallet
 connection flow. The UI is intentionally not an AI-agent interface; users make
