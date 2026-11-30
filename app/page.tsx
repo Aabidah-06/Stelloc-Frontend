@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { WalletButton } from "./wallet-button";
 import { AllocationForm } from "./allocation-form";
+import { FundingForm } from "./funding-form";
 
 const allocations = [
   { name: "Education grant", code: "EDU-2026", balance: "$124,500", limit: "$5,000", status: "Active" },
@@ -57,6 +58,7 @@ export default function Home() {
             {allocations.map((allocation) => <article className="allocation" key={allocation.code}><div><strong>{allocation.name}</strong><span>{allocation.code}</span></div><div><span>Available</span><strong>{allocation.balance}</strong></div><div><span>Per-payment limit</span><strong>{allocation.limit}</strong></div><em className={allocation.status === "Active" ? "positive" : "restricted"}>{allocation.status}</em></article>)}
           </div>
           <AllocationForm account={account} />
+          <FundingForm account={account} />
         </section>
 
         <section id="requests" className="panel">
