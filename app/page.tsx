@@ -5,6 +5,7 @@ import { useState } from "react";
 import { WalletButton } from "./wallet-button";
 import { AllocationForm } from "./allocation-form";
 import { FundingForm } from "./funding-form";
+import { PaymentWorkflow } from "./payment-workflow";
 
 const allocations = [
   { name: "Education grant", code: "EDU-2026", balance: "$124,500", limit: "$5,000", status: "Active" },
@@ -65,6 +66,7 @@ export default function Home() {
           <div className="section-heading"><div><p className="eyebrow">Controlled disbursements</p><h2>Payment requests</h2></div><button className="secondary">New request</button></div>
           {requests.map((request) => <article className="request" key={request.recipient}><div><strong>{request.recipient}</strong><span>From {request.allocation}</span></div><strong>{request.amount}</strong><em>{request.state}</em></article>)}
         </section>
+        <PaymentWorkflow account={account} />
       </section>
     </main>
   );
