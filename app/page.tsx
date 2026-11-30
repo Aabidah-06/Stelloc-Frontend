@@ -1,73 +1,9 @@
 "use client";
-
 import { useState } from "react";
-
 import { WalletButton } from "./wallet-button";
 import { AllocationForm } from "./allocation-form";
 import { FundingForm } from "./funding-form";
 import { PaymentWorkflow } from "./payment-workflow";
 
-const allocations = [
-  { name: "Education grant", code: "EDU-2026", balance: "$124,500", limit: "$5,000", status: "Active" },
-  { name: "Healthcare programme", code: "HLT-2026", balance: "$78,200", limit: "$3,500", status: "Active" },
-  { name: "Emergency reserve", code: "RSV-2026", balance: "$42,000", limit: "$10,000", status: "Restricted" },
-];
-
-const requests = [
-  { recipient: "Bright Futures Academy", allocation: "Education grant", amount: "$4,800", state: "Awaiting approval" },
-  { recipient: "Lagos Community Clinic", allocation: "Healthcare programme", amount: "$2,400", state: "Ready to settle" },
-];
-
-export default function Home() {
-  const [account, setAccount] = useState<string>();
-  return (
-    <main className="shell">
-      <aside className="sidebar">
-        <a className="brand" href="#overview"><span>✦</span> Stelloc</a>
-        <p className="workspace">Community Impact Fund</p>
-        <nav aria-label="Primary navigation">
-          <a className="active" href="#overview">Overview</a>
-          <a href="#allocations">Allocations</a>
-          <a href="#requests">Payment requests</a>
-          <a href="#approvals">Approvals <b>2</b></a>
-          <a href="#audit">Audit trail</a>
-        </nav>
-        <div className="network"><span className="dot" /> Stellar Testnet</div>
-      </aside>
-
-      <section className="content">
-        <header>
-          <div><p className="eyebrow">Monday, 30 November</p><h1>Good morning, Amina.</h1></div>
-          {account ? <button className="wallet" onClick={() => setAccount(undefined)}>Testnet · {account.slice(0, 6)}…{account.slice(-4)} · Disconnect</button> : <WalletButton onConnected={setAccount} />}
-        </header>
-
-        <section id="overview" className="hero" aria-labelledby="treasury-title">
-          <div><p className="eyebrow">Organisation treasury</p><h2 id="treasury-title">$312,700.00</h2><p>Available across all accounts</p></div>
-          <div className="guardrail"><span>◈</span><p><strong>Restricted funds are protected.</strong><br />Payments are checked against the selected allocation before signing.</p></div>
-        </section>
-
-        <section className="stats" aria-label="Treasury status">
-          <article><p>Allocated balance</p><strong>$244,700</strong><span>Across 3 purpose-bound allocations</span></article>
-          <article><p>Unallocated balance</p><strong>$68,000</strong><span>Not yet assigned to a purpose</span></article>
-          <article><p>Pending approvals</p><strong>2</strong><span>Require an independent approver</span></article>
-        </section>
-
-        <section id="allocations" className="panel">
-          <div className="section-heading"><div><p className="eyebrow">Purpose-bound funds</p><h2>Allocation overview</h2></div><button className="secondary">Create allocation</button></div>
-          <p className="hint">An allocation balance is not interchangeable with the organisation total. Each allocation carries its own spending rules.</p>
-          <div className="allocation-list">
-            {allocations.map((allocation) => <article className="allocation" key={allocation.code}><div><strong>{allocation.name}</strong><span>{allocation.code}</span></div><div><span>Available</span><strong>{allocation.balance}</strong></div><div><span>Per-payment limit</span><strong>{allocation.limit}</strong></div><em className={allocation.status === "Active" ? "positive" : "restricted"}>{allocation.status}</em></article>)}
-          </div>
-          <AllocationForm account={account} />
-          <FundingForm account={account} />
-        </section>
-
-        <section id="requests" className="panel">
-          <div className="section-heading"><div><p className="eyebrow">Controlled disbursements</p><h2>Payment requests</h2></div><button className="secondary">New request</button></div>
-          {requests.map((request) => <article className="request" key={request.recipient}><div><strong>{request.recipient}</strong><span>From {request.allocation}</span></div><strong>{request.amount}</strong><em>{request.state}</em></article>)}
-        </section>
-        <PaymentWorkflow account={account} />
-      </section>
-    </main>
-  );
-}
+const ledger = [{title:"Money added to the school fund", detail:"Education grant · 50,000 USDC", hash:"3b7a…98f2", time:"Today, 10:42"},{title:"Clinic payment approved", detail:"Lagos Community Clinic · 2,400 USDC", hash:"9da4…7b61", time:"Today, 09:18"},{title:"School supplier paid", detail:"Bright Futures Academy · 4,800 USDC", hash:"a911…c3d0", time:"Yesterday, 16:03"}];
+export default function Home() { const [account, setAccount] = useState<string>(); const [auditState, setAuditState] = useState<"ready"|"loading"|"empty"|"error">("ready"); return <main><header><a className="brand" href="#top">✦ STELLOC <small>for communities</small></a><nav><a href="#funds">Our money</a><a href="#actions">Make a payment</a><a href="#evidence">Payment records</a></nav>{account ? <button onClick={()=>setAccount(undefined)}>Connected safely · {account.slice(0,6)}…{account.slice(-4)}</button> : <WalletButton onConnected={setAccount}/>}</header><section id="top" className="mast"><p>COMMUNITY MONEY, USED WELL</p><h1>Every<br/><i>naira.</i><br/>Every purpose.</h1><div className="orb">$312,700<small>all money received</small></div><p className="manifesto">See where money is meant to go—school, clinic or community project—and make sure it is only used there.</p></section><section id="funds" className="ribbon"><article><span>Not yet assigned</span><strong>$68,000</strong><em>Choose where this money should help</em></article><article><span>School support</span><strong>$124,500</strong><em>Up to $5,000 at a time</em></article><article><span>Clinic support</span><strong>$78,200</strong><em>Up to $3,500 at a time</em></article><article><span>Emergency fund</span><strong>$42,000</strong><em>Kept for urgent needs</em></article></section><section id="actions" className="studio"><div><p className="kicker">SET UP A FUND / ADD MONEY</p><p className="plain">Fill this in like a simple paper form. We will explain anything that needs attention before you approve it.</p><AllocationForm account={account}/><FundingForm account={account}/></div><div><p className="kicker">ASK, CHECK, THEN PAY</p><p className="plain">No one person can quietly spend restricted money. Another authorised person must check it first.</p><PaymentWorkflow account={account}/></div></section><section id="evidence" className="evidence"><div><p className="kicker">PAYMENT RECORDS</p><h2>See where every payment went.</h2><p>Each record shows who received the money, which community fund paid, who approved it, and a secure proof link.</p><div className="audit-controls"><button onClick={()=>setAuditState("loading")}>Refresh records</button><button onClick={()=>setAuditState("empty")}>Show no records</button><button onClick={()=>setAuditState("error")}>Check connection</button></div></div><div className="ledger" aria-live="polite">{auditState === "loading" && <p>Getting your payment records…</p>}{auditState === "empty" && <p>No payment records yet. When you add money or make a payment, it will appear here.</p>}{auditState === "error" && <p role="alert">We cannot reach the payment records right now. Please check your connection and try again.</p>}{auditState === "ready" && ledger.map((item)=><article key={item.hash}><span className="stamp">{item.time}</span><strong>{item.title}</strong><p>{item.detail}</p><a href="#evidence">View secure proof {item.hash}</a></article>)}</div></section></main>; }
