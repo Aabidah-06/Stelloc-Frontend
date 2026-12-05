@@ -14,10 +14,25 @@ Run this script with a keyboard only, then with a screen reader where available.
 
 1. Press `Tab` from page load. Confirm the "Skip to money actions" link appears, works, and every interactive control has a visible focus ring.
 2. Use the team form without filling a required field. Confirm the browser identifies the field; then submit with an unavailable backend and confirm the status explains how to recover.
-3. On a phone-width viewport (320px and 375px), complete a draft allocation and funding form. Confirm fields and buttons remain readable, tappable, and do not require horizontal scrolling.
-4. Attempt to connect with no compatible Testnet wallet. Confirm the message says that funds have not moved and the retry button is usable.
-5. Look up a record with an invalid connection code and with a missing allocation. Confirm each message tells the person what to check, rather than exposing a technical error.
-6. Prepare each transaction type. Confirm the review includes the action and network and that "Confirm and sign" remains unavailable until its acknowledgement is checked.
+3. On a phone-width viewport (320px and 375px), ask the participant to explain the page's main job before scrolling. They should identify that they must first create a protected allocation, then fund it, and that a general balance is not permission to spend.
+4. Complete a draft allocation and funding form. Confirm the participant can identify the purpose, permitted recipients, payment limit, independent approver, and Testnet network on the review screen before any wallet opens.
+5. Attempt to connect with no compatible Testnet wallet. Confirm the message says that funds have not moved and the retry button is usable.
+6. Look up a record with an invalid connection code and with a missing allocation. Confirm each message tells the person what to check, rather than exposing a technical error.
+7. Prepare each transaction type. Confirm the review includes the action and network and that "Confirm and sign" remains unavailable until its acknowledgement is checked.
+
+## Anonymised session record
+
+Use one record per participant. Do not record names, wallet addresses, connection codes, or other personal data.
+
+| Field | Record |
+| --- | --- |
+| Session date and device | |
+| Participant label (P1, P2, or P3) | |
+| Could explain allocation-first flow unaided? | Yes / No |
+| Keyboard/focus or screen-reader obstacle | None / describe and create follow-up issue |
+| Phone layout obstacle | None / describe and create follow-up issue |
+| Misunderstood a wallet, network, or treasury-state message? | None / describe and create follow-up issue |
+| Outcome | Pass / needs remediation |
 
 ## Remaining evidence before Mainnet
 
