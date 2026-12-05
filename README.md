@@ -38,6 +38,12 @@ npm run lint
 npm run build
 ```
 
+Copy `.env.example` to `.env.local` to use a non-default backend URL. Only a public backend URL belongs in a `NEXT_PUBLIC_` variable; it is visible to anyone using the site.
+
+## Vercel
+
+The repository contains production headers and a deployment/rollback procedure in [docs/vercel-deployment-runbook.md](docs/vercel-deployment-runbook.md). A Vercel production build refuses to run without `NEXT_PUBLIC_BACKEND_URL`, preventing a deployment that silently points at localhost.
+
 ## Stack
 
 Next.js, TypeScript, Tailwind CSS, Stellar JavaScript SDK, and a Stellar wallet
