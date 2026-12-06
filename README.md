@@ -3,6 +3,46 @@
 The web dashboard for Stelloc: purpose-bound treasury allocations and payments
 on Stellar.
 
+
+## About Stelloc
+
+Stelloc is a purpose-bound treasury system built on Stellar and Soroban for organisations managing grants, departmental budgets, payroll and other earmarked funds.
+
+**Problem:** Conventional treasury balances do not enforce what money may be spent on, who may receive it or who must approve a payment. Organisations often rely on manual checks and fragmented audit records.
+
+**Solution:** Stelloc associates funds with explicit allocation policies and enforces payment restrictions in a Soroban vault. Independent approval, recipient allowlists, spending limits and expiry rules make spending verifiable rather than dependent solely on an application administrator.
+
+### Why Stellar?
+
+Stellar provides the settlement network, token infrastructure and public transaction records; Soroban supplies programmable enforcement. Stelloc demonstrates how these capabilities can support accountable grant disbursement and organisational treasury workflows. Its separated architecture also gives ecosystem contributors reusable integration examples.
+
+## Architecture and repositories
+
+| Repository | Responsibility |
+| --- | --- |
+| [Stelloc-Frontend](https://github.com/Stellocation/Stelloc-Frontend) | Dashboard, user interaction and wallet signing |
+| [Stelloc-Backend](https://github.com/Stellocation/Stelloc-Backend) | Organisation metadata, unsigned transaction preparation, relay and event indexing |
+| [Stelloc-Contracts](https://github.com/Stellocation/Stelloc-Contracts) | On-chain allocation policy, balances, approval and settlement |
+
+The dashboard requests unsigned transaction XDR from the API; the wallet signs it and the API can relay the signed envelope to Stellar RPC. The Soroban vault enforces policy and emits events, which the backend indexes for audit views. Off-chain records do not override on-chain balances or permissions.
+
+## Project status and evidence
+
+Development and evaluation are Testnet-first. The contracts repository records an initial deployment and a subsequent isolated rehearsal on December 6, 2026. The latter verified a zero-balance allocation and matching event without moving tokens. See the [public deployment record](https://github.com/Stellocation/Stelloc-Contracts/blob/main/docs/deployments/testnet.md). Mainnet remains blocked pending independent security review and operational sign-offs; the rehearsal is not evidence of production readiness.
+
+## Repository structure
+
+- `app/page.tsx`, `app/layout.tsx`, `app/styles.css`: dashboard and presentation.
+- `app/allocation-form.tsx`, `app/funding-form.tsx`: allocation and funding interfaces.
+- `app/payment-workflow.tsx`, `app/transaction-review.tsx`: payment and transaction review.
+- `app/wallet.ts`, `app/wallet-button.tsx`: wallet integration.
+- `app/organization-onboarding.tsx`, `app/live-audit.tsx`: organisation and audit interfaces.
+- `docs/`: accessibility validation and deployment runbook.
+
+## Full-stack setup
+
+Clone this repository with `git clone https://github.com/Stellocation/Stelloc-Frontend.git` and enter its directory. Start the backend separately using its README. Both default to port 3000, so run the frontend with `npm run dev -- --port 3001` when running both locally. Open http://localhost:3001 and configure the backend URL in `.env.local` using `.env.example`. Use a Testnet wallet and confirm the network before signing. For accessibility review see [validation notes](docs/accessibility-validation.md).
+
 ## User journeys
 
 1. Create an allocation for a grant, sector budget, department, or reserve.
@@ -17,7 +57,7 @@ on balances, permitted recipients, limits, and settlement.
 
 ## Integration
 
-The frontend will use the backend for organisation data and Stellar RPC access,
+The frontend uses the backend for organisation data and Stellar RPC access,
 and a wallet for user signatures. It will never contain a treasury private key.
 Its contract surface is documented in
 [Stelloc Contracts](https://github.com/Stellocation/Stelloc-Contracts).
@@ -46,6 +86,16 @@ The repository contains production headers and a deployment/rollback procedure i
 
 ## Stack
 
-Next.js, TypeScript, Tailwind CSS, Stellar JavaScript SDK, and a Stellar wallet
+Next.js 16, React 19, TypeScript, CSS, and a Stellar wallet
 connection flow. The UI is intentionally not an AI-agent interface; users make
 and approve explicit payment requests.
+
+## Contributing
+
+Contributions are welcome. Choose an issue in this repository, discuss scope with maintainers, fork the repository and create a focused branch. Run the quality commands above before opening a pull request. Include a summary, test evidence and any integration or configuration impact. Never commit secrets, wallet keys or production credentials. Report suspected vulnerabilities privately to the maintainers rather than publishing exploit details.
+
+## License
+
+See [LICENSE](LICENSE) for the repository's Apache 2.0 license.
+
+Maintained by [Stellocation](https://github.com/Stellocation).
