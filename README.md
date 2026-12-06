@@ -1,20 +1,27 @@
 # Stelloc Frontend
 
-The web dashboard for Stelloc: purpose-bound treasury allocations and payments
-on Stellar.
+**The treasury workspace for managing restricted funds and accountable payments on Stellar.**
 
+Stelloc Frontend translates Soroban treasury policies into a practical interface for grant managers, finance teams, departmental administrators and independent approvers. Instead of treating an organisation's entire balance as freely spendable, the dashboard presents allocations as separate spending commitments with their own recipients, limits and expiry conditions.
 
-## About Stelloc
+## What the frontend solves
 
-Stelloc is a purpose-bound treasury system built on Stellar and Soroban for organisations managing grants, departmental budgets, payroll and other earmarked funds.
+Blockchain transaction tools typically expose addresses, balances and transaction envelopes rather than the context a finance team needs to make a spending decision. Stelloc brings allocation creation, funding, payment requests, independent approval and transaction review into a single workflow. Users can inspect the intended operation before signing; the interface is not the final authority on whether a payment is permitted.
 
-**Problem:** Conventional treasury balances do not enforce what money may be spent on, who may receive it or who must approve a payment. Organisations often rely on manual checks and fragmented audit records.
+## Workspace capabilities
 
-**Solution:** Stelloc associates funds with explicit allocation policies and enforces payment restrictions in a Soroban vault. Independent approval, recipient allowlists, spending limits and expiry rules make spending verifiable rather than dependent solely on an application administrator.
+| Workflow | User benefit |
+| --- | --- |
+| Organisation onboarding | Establish the organisational context for treasury operations. |
+| Allocation creation | Define a dedicated budget with recipient and spending restrictions. |
+| Funding | Deposit tokens into a specific allocation rather than an unrestricted balance. |
+| Payment workflow | Request, review, approve and settle payments under the vault policy. |
+| Wallet integration | Review and sign transactions without handing private keys to the API. |
+| Live audit | Inspect indexed allocation and payment activity. |
 
-### Why Stellar?
+## Why this matters to Stellar
 
-Stellar provides the settlement network, token infrastructure and public transaction records; Soroban supplies programmable enforcement. Stelloc demonstrates how these capabilities can support accountable grant disbursement and organisational treasury workflows. Its separated architecture also gives ecosystem contributors reusable integration examples.
+The frontend makes Soroban-based treasury controls accessible to users who do not write smart contracts or construct XDR manually. It demonstrates a concrete organisational use case for Stellar token settlement and wallet-authorised transactions. The dashboard is intended to make the distinction between available funds and authorised spending understandable to nontechnical operators.
 
 ## Architecture and repositories
 
