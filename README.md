@@ -23,6 +23,28 @@ Blockchain transaction tools typically expose addresses, balances and transactio
 
 The frontend makes Soroban-based treasury controls accessible to users who do not write smart contracts or construct XDR manually. It demonstrates a concrete organisational use case for Stellar token settlement and wallet-authorised transactions. The dashboard is intended to make the distinction between available funds and authorised spending understandable to nontechnical operators.
 
+## Practical use cases
+
+Stelloc is designed for grant administrators, school meal programmes, community clinics and departmental finance teams. For example, a clinic allocation can be funded with practice tokens and restricted to approved suppliers, a per-payment ceiling, a ledger expiry and a separate approver. The owner requests a payment, the approver signs approval, and the vault settles only if the policy still permits it. These are illustrative scenarios, not existing customer deployments.
+
+## User journey and integration
+
+1. Connect a compatible Freighter/Varial browser wallet on Stellar Testnet.
+2. Define an allocation with the owner, approver, refund destination, token, recipients, limit and expiry.
+3. Fund the allocation using the funding form.
+4. Request a payment and review the prepared unsigned XDR.
+5. Sign with the appropriate wallet; submit the signed envelope through the API.
+6. Approve with the independent approver, execute and refresh the transaction receipt.
+7. Inspect indexed events and compare the receipt with its Stellar transaction hash.
+
+The Next.js App Router entry point is [app/page.tsx](app/page.tsx). React state passes the connected account and selected allocation into the funding and payment components. [app/wallet.ts](app/wallet.ts) handles wallet access, signing, submission and receipt refresh. A pending receipt is not proof of settlement.
+
+## Security and current limitations
+
+The wallet helper rejects an explicitly reported non-Testnet network. Wallet keys remain outside the application. The current browser helper does not attach production bearer credentials, so production authentication integration remains a release review item. Never expose managed API tokens in public environment variables.
+
+For a reviewer walkthrough, use separate Testnet owner and approver accounts. Try a valid payment, a disallowed recipient and a payment exceeding the limit. Compare actual outcomes with the contract event history. Mainnet remains blocked; hosting the dashboard does not authorize real-fund use.
+
 ## Architecture and repositories
 
 | Repository | Responsibility |
