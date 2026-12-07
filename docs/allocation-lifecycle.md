@@ -1,6 +1,6 @@
 # Allocation lifecycle frontend (issues #22–#26)
 
-The workspace header provides overview, allocations, creation, payment requests, approvals, records and team without a sidebar. Funding lives at `/allocations/{id}/fund`; detail lives at `/allocations/{id}`. Owner wallet signing is required for creation and funding.
+The workspace header provides overview, allocations, creation, payment requests, approvals, records and team without a sidebar. Funding is available directly at `/funding` or at `/allocations/{id}/fund`; detail lives at `/allocations/{id}`. Owner wallet signing is required for creation and funding.
 
 ## Guided creation and signing
 

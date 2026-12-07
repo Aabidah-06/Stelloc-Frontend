@@ -12,6 +12,7 @@ const destinations = [
   { href: "/", label: "Overview" },
   { href: "/allocations", label: "Allocations" },
   { href: "/allocations/new", label: "Create" },
+  { href: "/funding", label: "Funding" },
   { href: "/payments", label: "Payments" },
   { href: "/approvals", label: "Approvals" },
   { href: "/records", label: "Records" },

@@ -37,7 +37,7 @@ Stelloc is designed for grant administrators, school meal programmes, community 
 6. Approve with the independent approver, execute and refresh the transaction receipt.
 7. Inspect indexed events and compare the receipt with its Stellar transaction hash.
 
-The Next.js App Router entry point is [app/page.tsx](app/page.tsx). A small shared wallet workspace in [app/workspace-context.tsx](app/workspace-context.tsx) keeps navigation task-led rather than using a sidebar. Creation, funding, payment requests, approvals, records, allocation detail and team management each have their own routes. [app/wallet.ts](app/wallet.ts) handles wallet access, signing, submission and receipt refresh. A pending receipt is not proof of settlement.
+The Next.js App Router entry point is [app/page.tsx](app/page.tsx). A small shared wallet workspace in [app/workspace-context.tsx](app/workspace-context.tsx) keeps navigation task-led rather than using a sidebar. Creation, funding, payment requests, approvals, records, allocation detail and team management each have their own routes, including a direct Funding tab. [app/wallet.ts](app/wallet.ts) handles wallet access, signing, submission and receipt refresh. A pending receipt is not proof of settlement.
 
 ## Security and current limitations
 
