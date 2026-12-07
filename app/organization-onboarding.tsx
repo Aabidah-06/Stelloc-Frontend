@@ -75,8 +75,8 @@ export function OrganizationOnboarding() {
   return <section className="onboard" aria-labelledby="onboard-title">
     <p className="kicker">ORGANISATION ADMINISTRATION</p><h2 id="onboard-title">Give each person one clear job.</h2>
     <p>Members can request or approve funds according to backend roles and independent contract controls. The server, not this form, authorises administrator actions.</p>
-    <div className="filter-panel"><label>Organisation ID<input value={organizationId} onChange={(e) => setOrganizationId(e.target.value)} placeholder="Organisation UUID" /></label>
-      <label>Administrator connection code<input type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} placeholder="Provided securely by your administrator" /></label>
+    <div className="filter-panel"><label>Organisation ID<input value={organizationId} onChange={(e) => { setOrganizationId(e.target.value); setDenied(false); }} placeholder="Organisation UUID" /></label>
+      <label>Administrator connection code<input type="password" autoComplete="off" value={token} onChange={(e) => { setToken(e.target.value); setDenied(false); }} placeholder="Provided securely by your administrator" /></label>
       {denied && <p className="error-note" role="alert">Administrator access denied by backend. Privileged operations remain unavailable until valid credentials are supplied.</p>}
       <p role="status">{message}</p>
     </div>
