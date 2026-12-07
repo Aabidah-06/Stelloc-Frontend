@@ -1,36 +1,107 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-
+import { addNotification } from "./notification-store";
 const apiUrl = process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://127.0.0.1:3000";
-type Role = "requester" | "approver" | "organization_admin";
-
+type Role = "requester" | "approver" | "organization_admin" | "allocation_owner" | "auditor";
+type LocalAction = { date: string; action: string; target: string };
 export function OrganizationOnboarding() {
   const [token, setToken] = useState("");
   const [organizationId, setOrganizationId] = useState("");
   const [name, setName] = useState("");
   const [stellarAddress, setStellarAddress] = useState("");
   const [role, setRole] = useState<Role>("approver");
-  const [message, setMessage] = useState("Enter your organisation connection details to begin.");
+  const [existingMemberId, setExistingMemberId] = useState("");
+  const [authorityMemberId, setAuthorityMemberId] = useState("");
+  const [vaultContractId, setVaultContractId] = useState("");
+  const [allocationId, setAllocationId] = useState("");
+  const [authorityId, setAuthorityId] = useState("");
+  const [message, setMessage] = useState("Admin operations require verified backend permission; entering a code alone does not grant access.");
   const [saving, setSaving] = useState(false);
+  const [denied, setDenied] = useState(false);
+  const [actions, setActions] = useState<LocalAction[]>([]);
 
-  async function saveMember(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!token || !organizationId || !name || !stellarAddress)
-      return setMessage("Please complete every field. Your connection code is only kept while this page is open.");
-    setSaving(true);
+  async function request(path: string, method: "POST" | "DELETE", body?: object) {
+    if (!navigator.onLine) throw new Error("Offline: no change was sent. Your entries are preserved.");
+    const response = await fetch(`${apiUrl}${path}`, {
+      method, headers: { ...(body ? { "content-type": "application/json" } : {}), authorization: `Bearer ${token}`, "x-stelloc-organization-id": organizationId },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+    const json = response.status === 204 ? {} : await response.json().catch(() => ({}));
+    if (!response.ok) {
+      if (response.status === 401 || response.status === 403) { setDenied(true); throw new Error("Backend denied this privileged action. Administrator access is required; no change was authorised."); }
+      throw new Error(json.error?.message ?? "The change could not be saved.");
+    }
+    setDenied(false);
+    return json;
+  }
+  async function run(action: () => Promise<{ label: string; target: string }>) {
+    if (!token.trim() || !organizationId.trim()) return setMessage("Provide the organisation ID and administrator connection code.");
+    setSaving(true); setMessage("Saving securely…");
     try {
-      const headers = { "content-type": "application/json", authorization: `Bearer ${token}`, "x-stelloc-organization-id": organizationId };
-      const memberId = crypto.randomUUID();
-      const member = await fetch(`${apiUrl}/v1/organization/members`, { method: "POST", headers, body: JSON.stringify({ id: memberId, displayName: name, stellarAddress }) });
-      if (!member.ok) throw new Error((await member.json()).error?.message ?? "We could not add this person.");
-      const roleResult = await fetch(`${apiUrl}/v1/organization/roles`, { method: "POST", headers, body: JSON.stringify({ memberId, role }) });
-      if (!roleResult.ok) throw new Error((await roleResult.json()).error?.message ?? "The person was added, but their role could not be saved.");
-      setMessage(`${name} can now act as ${role.replace("_", " ")}. A payment requester still needs a different person to approve a payment.`);
-      setName(""); setStellarAddress("");
-    } catch (error) { setMessage(error instanceof Error ? error.message : "We could not save this person. Please try again."); }
+      const result = await action();
+      setMessage(`${result.label} completed by the backend. Its server-side administration audit is authoritative.`);
+      setActions((old) => [{ date: new Date().toLocaleString(), action: result.label, target: result.target }, ...old]);
+      addNotification({ type: "role", title: "Organisation permission changed", detail: `${result.label}: ${result.target}`, href: "#team" });
+    } catch (error) { setMessage(error instanceof Error ? error.message : "Could not complete this action."); }
     finally { setSaving(false); }
   }
-
-  return <section className="onboard" aria-labelledby="onboard-title"><p className="kicker">SET UP YOUR TEAM</p><h2 id="onboard-title">Give each person one clear job.</h2><p>One person asks to pay. Another person checks it. This helps keep community money safe.</p><form onSubmit={saveMember}><label>Organisation connection code<input value={token} onChange={(event) => setToken(event.target.value)} type="password" autoComplete="off" placeholder="Provided by your administrator" /></label><label>Organisation ID<input value={organizationId} onChange={(event) => setOrganizationId(event.target.value)} placeholder="Your organisation ID" /></label><label>Person’s name<input value={name} onChange={(event) => setName(event.target.value)} placeholder="Example: Amina Okafor" /></label><label>Stellar wallet address<input value={stellarAddress} onChange={(event) => setStellarAddress(event.target.value)} placeholder="G..." /></label><label>Their job<select value={role} onChange={(event) => setRole(event.target.value as Role)}><option value="approver">Checks and approves payments</option><option value="requester">Can ask to make a payment</option><option value="organization_admin">Manages people and permissions</option></select></label><button disabled={saving}>{saving ? "Saving safely…" : "Add this person"}</button></form><p role="status">{message}</p></section>;
+  function addMember(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void run(async () => {
+      const id = crypto.randomUUID();
+      await request("/v1/organization/members", "POST", { id, displayName: name, stellarAddress });
+      try { await request("/v1/organization/roles", "POST", { memberId: id, role }); }
+      catch (error) { setExistingMemberId(id); throw new Error(`Member created (ID ${id}) but role assignment failed. Use the existing-member field below. ${error instanceof Error ? error.message : ""}`); }
+      setName(""); setStellarAddress(""); setExistingMemberId(id);
+      return { label: "Member added and role assigned", target: id };
+    });
+  }
+  function grantRole(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!window.confirm(`Grant ${role} to member ${existingMemberId}? This changes who can act for your organisation.`)) return;
+    void run(async () => { await request("/v1/organization/roles", "POST", { memberId: existingMemberId, role }); return { label: `Role ${role} granted`, target: existingMemberId }; });
+  }
+  function createAuthority(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!window.confirm(`Permit member ${authorityMemberId} to approve allocation #${allocationId} on vault ${vaultContractId}? This grants allocation-scoped approval authority.`)) return;
+    void run(async () => { await request("/v1/organization/approval-authorities", "POST", { memberId: authorityMemberId, vaultContractId, allocationId }); return { label: "Independent approver authority added", target: authorityMemberId }; });
+  }
+  function revoke(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!window.confirm(`Revoke approval authority ${authorityId}? This prevents future approval using that authority and is not automatically reversible.`)) return;
+    void run(async () => { await request(`/v1/organization/approval-authorities/${encodeURIComponent(authorityId)}`, "DELETE"); setAuthorityId(""); return { label: "Approval authority revoked", target: authorityId }; });
+  }
+  return <section className="onboard" aria-labelledby="onboard-title">
+    <p className="kicker">ORGANISATION ADMINISTRATION</p><h2 id="onboard-title">Give each person one clear job.</h2>
+    <p>Members can request or approve funds according to backend roles and independent contract controls. The server, not this form, authorises administrator actions.</p>
+    <div className="filter-panel"><label>Organisation ID<input value={organizationId} onChange={(e) => setOrganizationId(e.target.value)} placeholder="Organisation UUID" /></label>
+      <label>Administrator connection code<input type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} placeholder="Provided securely by your administrator" /></label>
+      {denied && <p className="error-note" role="alert">Administrator access denied by backend. Privileged operations remain unavailable until valid credentials are supplied.</p>}
+      <p role="status">{message}</p>
+    </div>
+    <form onSubmit={addMember}><h3>Add an organisation member</h3><p className="form-help">Creates a member directly; this API does not send invitations. Adding someone with administrative privileges can grant access to sensitive treasury operations.</p>
+      <label>Person’s name<input value={name} onChange={(e) => setName(e.target.value)} required /></label>
+      <label>Stellar wallet address<input value={stellarAddress} onChange={(e) => setStellarAddress(e.target.value)} required /></label>
+      <label>Role<select value={role} onChange={(e) => setRole(e.target.value as Role)}><option value="approver">Approver</option><option value="requester">Requester</option><option value="allocation_owner">Allocation owner</option><option value="auditor">Auditor</option><option value="organization_admin">Organisation administrator</option></select></label>
+      <button disabled={saving || denied}>{saving ? "Saving…" : "Create member and assign role"}</button>
+    </form>
+    <form onSubmit={grantRole}><h3>Grant an existing member another role</h3><p className="form-help">Requires the exact member UUID. Roles are additive; the backend does not provide a role-removal endpoint yet.</p>
+      <label>Existing member UUID<input value={existingMemberId} onChange={(e) => setExistingMemberId(e.target.value)} required /></label>
+      <button disabled={saving || denied}>Review and grant selected role</button>
+    </form>
+    <form onSubmit={createAuthority}><h3>Assign an independent approver</h3><p className="form-help">The selected member must be different from the requester. The backend also validates permissions.</p>
+      <label>Approver member UUID<input value={authorityMemberId} onChange={(e) => setAuthorityMemberId(e.target.value)} required /></label>
+      <label>Vault contract ID<input value={vaultContractId} onChange={(e) => setVaultContractId(e.target.value)} required /></label>
+      <label>Allocation ID<input inputMode="numeric" pattern="[0-9]+" value={allocationId} onChange={(e) => setAllocationId(e.target.value)} required /></label>
+      <button disabled={saving || denied}>Review and grant allocation approval</button>
+    </form>
+    <form onSubmit={revoke}><h3>Revoke an approval authority</h3><p className="form-help">Requires an existing approval-authority UUID supplied by your administrator. Revocation is recorded in the backend administration audit.</p>
+      <label>Approval authority UUID<input value={authorityId} onChange={(e) => setAuthorityId(e.target.value)} required /></label>
+      <button disabled={saving || denied}>Review and revoke authority</button>
+    </form>
+    <div className="filter-panel"><h3>Changes in this session</h3><p>For a complete member directory and durable audit-history search, the backend needs dedicated read endpoints. This list only shows successful changes made during this page session.</p>
+      {!actions.length ? <p>No changes in this session.</p> : <ul>{actions.map((item, i) => <li key={i}>{item.date}: {item.action} — {item.target}</li>)}</ul>}
+    </div>
+  </section>;
 }
