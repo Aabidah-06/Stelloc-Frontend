@@ -48,6 +48,7 @@ export function OrganizationOnboarding() {
   }
   function addMember(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!window.confirm(`Add ${name} as ${role}? This creates an organisation member and may grant privileged access.`)) return;
     void run(async () => {
       const id = crypto.randomUUID();
       await request("/v1/organization/members", "POST", { id, displayName: name, stellarAddress });
@@ -88,6 +89,7 @@ export function OrganizationOnboarding() {
     </form>
     <form onSubmit={grantRole}><h3>Grant an existing member another role</h3><p className="form-help">Requires the exact member UUID. Roles are additive; the backend does not provide a role-removal endpoint yet.</p>
       <label>Existing member UUID<input value={existingMemberId} onChange={(e) => setExistingMemberId(e.target.value)} required /></label>
+      <label>Additional role<select value={role} onChange={(e) => setRole(e.target.value as Role)}><option value="approver">Approver</option><option value="requester">Requester</option><option value="allocation_owner">Allocation owner</option><option value="auditor">Auditor</option><option value="organization_admin">Organisation administrator</option></select></label>
       <button disabled={saving || denied}>Review and grant selected role</button>
     </form>
     <form onSubmit={createAuthority}><h3>Assign an independent approver</h3><p className="form-help">The selected member must be different from the requester. The backend also validates permissions.</p>
