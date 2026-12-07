@@ -20,7 +20,7 @@ export function PaymentWorkflow({ account, allocationId, mode = "request" }: { a
 
   async function prepare(action: Action) {
     if (!account) return setNotice("Connect the wallet authorised for this action first.");
-    if (action === "request-payment" && (!allocationId || !/^\d+$/.test(allocationId) || !/^G[A-Z2-7]{55}$/.test(recipient) || !/^[0-9]+$/.test(amount) || BigInt(amount || "0") <= 0n || !/^[a-fA-F0-9]{64}$/.test(referenceHex)))
+    if (action === "request-payment" && (!allocationId || !/^\d+$/.test(allocationId) || !/^G[A-Z2-7]{55}$/.test(recipient) || !/^[0-9]+$/.test(amount) || BigInt(amount || "0") <= BigInt(0) || !/^[a-fA-F0-9]{64}$/.test(referenceHex)))
       return setNotice("Enter a numeric allocation ID, valid G… recipient, positive amount in base units and a 64-character hexadecimal reference.");
     if (action !== "request-payment" && !/^[0-9]+$/.test(paymentId))
       return setNotice("Enter a numeric payment ID before approval or execution.");

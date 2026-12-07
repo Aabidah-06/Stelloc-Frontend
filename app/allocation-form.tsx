@@ -50,7 +50,7 @@ export function AllocationForm({ account, onCreated }: { account?: string; onCre
   }
   function validate(current: number) {
     if (current === 0) {
-      if (!/^\d+$/.test(fields.allocationId) || BigInt(fields.allocationId || "0") <= 0n) return "Enter a positive numeric allocation ID.";
+      if (!/^\d+$/.test(fields.allocationId) || BigInt(fields.allocationId || "0") <= BigInt(0)) return "Enter a positive numeric allocation ID.";
       if (!fields.purpose.trim()) return "Name this allocation so your team can recognise it.";
     }
     if (current === 1) {
@@ -58,7 +58,7 @@ export function AllocationForm({ account, onCreated }: { account?: string; onCre
       if (!recipients.length || !recipients.every((value) => isAddress(value) && value.startsWith("G"))) return "Enter one or more valid Stellar recipient account addresses, separated by commas.";
     }
     if (current === 2) {
-      if (!/^[0-9]+$/.test(fields.limit) || BigInt(fields.limit || "0") <= 0n) return "The maximum payment must be a positive whole number in token base units.";
+      if (!/^[0-9]+$/.test(fields.limit) || BigInt(fields.limit || "0") <= BigInt(0)) return "The maximum payment must be a positive whole number in token base units.";
       if (!isAddress(fields.approver) || !fields.approver.startsWith("G")) return "Enter a valid independent approver wallet address.";
       if (account && fields.approver === account) return "The owner and independent approver must use different wallets.";
       const expiry = Number(fields.expiry);
