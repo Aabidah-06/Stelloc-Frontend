@@ -1,5 +1,4 @@
 "use client";
-
 import { useState } from "react";
 import { AllocationForm } from "./allocation-form";
 import { FundingForm } from "./funding-form";
@@ -7,18 +6,41 @@ import { LiveAudit } from "./live-audit";
 import { OrganizationOnboarding } from "./organization-onboarding";
 import { PaymentWorkflow } from "./payment-workflow";
 import { WalletButton } from "./wallet-button";
+import { LanguageSelector, useLocale } from "./i18n";
+import { Button, Card, DetailList, Timeline } from "./ui";
 
 export default function Home() {
+  const { t } = useLocale();
   const [account, setAccount] = useState<string>();
   const [allocationId, setAllocationId] = useState<string>();
-  return <main id="main-content">
-    <a className="skip-link" href="#allocation-workspace">Skip to allocation workspace</a>
-    <header><a className="brand" href="#top">✦ STELLOC <small>purpose-bound money</small></a><nav aria-label="Main navigation"><a href="#allocation-workspace">Create allocation</a><a href="#spend">Spend safely</a><a href="#records">Check records</a></nav>{account ? <button onClick={() => setAccount(undefined)}>Wallet connected · {account.slice(0, 6)}…{account.slice(-4)}</button> : <WalletButton onConnected={setAccount} />}</header>
-    <section id="top" className="mast"><div className="mast-copy"><p className="kicker">STELLAR TESTNET · ALLOCATION-FIRST TREASURY</p><h1>Give every fund <i>one job.</i></h1><p className="lead">Create a protected allocation for school meals, clinic care, or a public programme. The rules travel with the money, so it can only be spent for that purpose.</p><a className="action-link" href="#allocation-workspace">Create a protected allocation</a></div><article className="allocation-preview" aria-label="How a protected allocation works"><p className="kicker">EXAMPLE ALLOCATION</p><h2>Community clinic care</h2><dl><div><dt>Purpose</dt><dd>Approved clinic supplies</dd></div><div><dt>Can pay</dt><dd>Only permitted recipients</dd></div><div><dt>Needs</dt><dd>A different person to approve</dd></div></dl><p className="contract-note">Rules are enforced by the Stellar smart contract—not merely by a label in the app.</p></article></section>
-    <section className="allocation-path" aria-labelledby="path-title"><div><p className="kicker">THE STELLOC METHOD</p><h2 id="path-title">Start with an allocation. Everything else follows.</h2></div><ol><li><strong>Set the purpose and rules</strong><span>Name the programme, set a payment limit, choose recipients and an independent approver.</span></li><li><strong>Fund that allocation</strong><span>Add money to the protected allocation without changing what it is allowed to do.</span></li><li><strong>Spend only within its rules</strong><span>Ask, check, and pay. The contract refuses a payment that breaks the allocation rules.</span></li></ol></section>
-    <section id="team" className="team"><OrganizationOnboarding /></section>
-    <section id="allocation-workspace" className="workspace" aria-labelledby="workspace-title"><div className="workspace-intro"><p className="kicker">ALLOCATION WORKSPACE</p><h2 id="workspace-title">Set the rules before the money arrives.</h2><p>This is the central Stelloc workflow. A general balance is never permission to spend; every payment must belong to one protected allocation.</p><p className="network-note"><strong>Testnet only.</strong> Use practice funds while you learn the workflow. Never use real money here.</p></div><div className="setup-column"><AllocationForm account={account} onCreated={setAllocationId} /><FundingForm account={account} allocationId={allocationId} /></div></section>
-    <section id="spend" className="spend-section"><div><p className="kicker">CONTROLLED SPENDING</p><h2>Money leaves only when the allocation says yes.</h2><p>Choose the payment. A second authorised person approves it. The vault checks the allocation’s limit, recipient, and purpose before settlement.</p></div><PaymentWorkflow account={account} allocationId={allocationId} /></section>
-    <section id="records" className="evidence"><LiveAudit /></section>
-  </main>;
+  return <>
+    <a className="skip-link" href="#allocation-workspace">{t("skip")}</a>
+    <header className="site-header">
+      <a className="brand" href="#top">✦ {t("brand")} <small>{t("tagline")}</small></a>
+      <nav aria-label={t("navLabel")}><a href="#allocation-workspace">{t("navAllocate")}</a><a href="#spend">{t("navSpend")}</a><a href="#records">{t("navRecords")}</a></nav>
+      <LanguageSelector />
+      {account ? <Button variant="secondary" onClick={() => setAccount(undefined)} aria-label={t("walletDisconnect")}>{t("walletConnected")} · {account.slice(0, 6)}…{account.slice(-4)}</Button> : <WalletButton onConnected={setAccount} />}
+    </header>
+    <main id="main-content">
+      <section id="top" className="mast" aria-labelledby="hero-title">
+        <div className="mast-copy"><p className="kicker">{t("heroEyebrow")}</p><h1 id="hero-title">{t("heroTitle")}</h1><p className="lead">{t("heroLead")}</p><a className="action-link" href="#allocation-workspace">{t("heroAction")}</a></div>
+        <Card className="allocation-preview"><p className="kicker">{t("example")}</p><h2>{t("exampleTitle")}</h2><DetailList items={[{ label: t("purpose"), value: t("examplePurpose") }, { label: t("canPay"), value: t("examplePay") }, { label: t("needs"), value: t("exampleNeeds") }]} /><p className="contract-note">{t("contractNote")}</p></Card>
+      </section>
+      <section className="allocation-path" aria-labelledby="path-title">
+        <div><p className="kicker">{t("method")}</p><h2 id="path-title">{t("methodTitle")}</h2></div>
+        <Timeline steps={[{title:t("step1"),description:t("step1Body")},{title:t("step2"),description:t("step2Body")},{title:t("step3"),description:t("step3Body")}]} />
+      </section>
+      <section id="team" className="team"><OrganizationOnboarding /></section>
+      <section id="allocation-workspace" className="workspace" aria-labelledby="workspace-title">
+        <div className="workspace-intro"><p className="kicker">{t("workspace")}</p><h2 id="workspace-title">{t("workspaceTitle")}</h2><p>{t("workspaceIntro")}</p><p className="network-note">{t("testnet")}</p></div>
+        <div className="setup-column"><AllocationForm account={account} onCreated={setAllocationId} /><FundingForm account={account} allocationId={allocationId} /></div>
+      </section>
+      <section id="spend" className="spend-section">
+        <div><p className="kicker">{t("spend")}</p><h2>{t("spendTitle")}</h2><p>{t("spendBody")}</p></div>
+        <PaymentWorkflow account={account} allocationId={allocationId} />
+      </section>
+      <section id="records" className="evidence"><LiveAudit /></section>
+      <footer className="site-footer"><p>{t("securityNotice")}</p></footer>
+    </main>
+  </>;
 }
