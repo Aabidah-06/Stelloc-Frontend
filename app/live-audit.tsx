@@ -6,8 +6,8 @@ import { matchesRecipient, publicRecord, safeDate, type AuditEvent } from "./aud
 
 const apiUrl = process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://127.0.0.1:3000";
 function plainError(status: number) {
-  if (status === 401 || status === 403) return "This connection is not authorised for these records. Verify your organisation credentials.";
-  if (status === 404) return "We could not find that record. Check the number and search again.";
+  if (status === 401 || status === 403) return "Records cannot be retrieved with these credentials.";
+  if (status === 404) return "No accessible records were returned. Check your search details.";
   return "Records are temporarily unavailable. Reading records does not move money; retry when connected.";
 }
 export function LiveAudit() {
@@ -31,7 +31,7 @@ export function LiveAudit() {
     setLoading(true); setMessage("Loading verified indexed records…");
     try {
       const response = await fetch(`${apiUrl}/v1/audit/${lookupType}/${encodeURIComponent(lookupId)}`, {
-        headers: { authorization: `Bearer ${token}`, "x-stelloc-organization-id": organizationId }, cache: "no-store",
+        headers: { authorization: `Bearer ${token}`, "x-stelloc-organization-id": organizationId.trim() }, cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer",
       });
       const body = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(plainError(response.status));
@@ -39,7 +39,7 @@ export function LiveAudit() {
       setEvents(body.events);
       setMessage(body.events.length ? "Indexed Testnet events loaded. Recipient details remain masked because this API does not expose verified viewer roles." : "No indexed records found for this ID. Check the number or try again after indexing.");
     } catch (error) { setEvents(null); setMessage(error instanceof Error ? error.message : "Could not load records."); }
-    finally { setLoading(false); }
+    finally { setLoading(false); setToken(""); }
   }
   function exportRecords() {
     const json = JSON.stringify({ network: "Stellar Testnet", searched: { lookupType, lookupId, recipientFilterUsed: !!recipient, from, to }, events: visible.map(publicRecord) }, null, 2);
