@@ -2,32 +2,13 @@
 
 import { FormEvent, useState } from "react";
 import { explorerLink } from "./receipts";
+import { matchesRecipient, publicRecord, safeDate, type AuditEvent } from "./audit-utils";
 
-type AuditEvent = {
-  eventId?: string; ledger?: number; ledgerClosedAt?: string; transactionHash?: string;
-  eventType?: string; allocationId?: string; paymentId?: string; payload?: unknown;
-};
 const apiUrl = process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://127.0.0.1:3000";
 function plainError(status: number) {
   if (status === 401 || status === 403) return "This connection is not authorised for these records. Verify your organisation credentials.";
   if (status === 404) return "We could not find that record. Check the number and search again.";
   return "Records are temporarily unavailable. Reading records does not move money; retry when connected.";
-}
-function matchesRecipient(payload: unknown, recipient: string): boolean {
-  if (!recipient) return true;
-  if (payload === null || payload === undefined) return false;
-  if (typeof payload === "string") return payload.toLowerCase().includes(recipient.toLowerCase());
-  if (Array.isArray(payload)) return payload.some((item) => matchesRecipient(item, recipient));
-  if (typeof payload === "object") return Object.values(payload as Record<string, unknown>).some((item) => matchesRecipient(item, recipient));
-  return false;
-}
-function safeDate(value?: string) {
-  if (!value) return "";
-  const parsed = Date.parse(value);
-  return Number.isNaN(parsed) ? "" : new Date(parsed).toISOString().slice(0, 10);
-}
-function publicRecord(record: AuditEvent) {
-  return { eventId: record.eventId, eventType: record.eventType, allocationId: record.allocationId, paymentId: record.paymentId, ledger: record.ledger, ledgerClosedAt: record.ledgerClosedAt, transactionHash: record.transactionHash };
 }
 export function LiveAudit() {
   const [lookupType, setLookupType] = useState<"allocations" | "payments">("allocations");
