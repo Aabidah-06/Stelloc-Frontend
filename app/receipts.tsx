@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+import { addNotification } from "./notification-store";
 import { refreshTransactionStatus, type SubmissionResult } from "./wallet";
 
 export type SavedReceipt = SubmissionResult & { id: string; action: string; createdAt: string };
@@ -18,6 +19,7 @@ export function saveReceipt(result: SubmissionResult, action: string): SavedRece
     localStorage.setItem(STORAGE_KEY, JSON.stringify([receipt, ...getReceipts().filter((previous) => previous.transactionHash !== result.transactionHash)].slice(0, 100)));
     window.dispatchEvent(new Event("stelloc-receipts-updated"));
   } catch { /* Storage is optional: show the current receipt even if blocked. */ }
+  addNotification({ type: "receipt", title: result.confirmationState === "failed" ? "Testnet transaction failed" : "Testnet transaction submitted", detail: `${action}: ${result.confirmationState}. Check its chain receipt before taking further action.`, href: "#receipts" });
   return receipt;
 }
 export const explorerLink = (hash: string) => `https://stellar.expert/explorer/testnet/tx/${encodeURIComponent(hash)}`;
@@ -29,6 +31,7 @@ export function ReceiptView({ receipt: initial }: { receipt: SavedReceipt }) {
     setBusy(true); setMessage("");
     try {
       const updated = await refreshTransactionStatus(receipt.transactionHash);
+      if (updated.confirmationState !== receipt.confirmationState) addNotification({ type: "receipt", title: updated.confirmationState === "success" ? "Testnet transaction confirmed" : updated.confirmationState === "failed" ? "Testnet transaction failed" : "Testnet transaction pending", detail: `Updated status for ${receipt.action}.`, href: "#receipts" });
       setReceipt((old) => ({ ...old, ...updated }));
       try {
         const records = getReceipts().map((item) => item.transactionHash === updated.transactionHash ? { ...item, ...updated } : item);
@@ -53,13 +56,20 @@ export function ReceiptView({ receipt: initial }: { receipt: SavedReceipt }) {
     {message && <p role="status">{message}</p>}
   </article>;
 }
+const EMPTY_RECEIPTS: SavedReceipt[] = [];
+let receiptsRaw: string | null = null;
+let receiptSnapshot: SavedReceipt[] = EMPTY_RECEIPTS;
+const subscribeReceipts = (listener: () => void) => {
+  window.addEventListener("stelloc-receipts-updated", listener);
+  return () => window.removeEventListener("stelloc-receipts-updated", listener);
+};
+const snapshotReceipts = () => {
+  const raw = localStorage.getItem(STORAGE_KEY) ?? "[]";
+  if (raw !== receiptsRaw) { receiptsRaw = raw; receiptSnapshot = getReceipts(); }
+  return receiptSnapshot;
+};
 export function ReceiptsPanel() {
-  const [receipts, setReceipts] = useState<SavedReceipt[]>([]);
-  useEffect(() => {
-    const sync = () => setReceipts(getReceipts());
-    sync(); window.addEventListener("stelloc-receipts-updated", sync);
-    return () => window.removeEventListener("stelloc-receipts-updated", sync);
-  }, []);
+  const receipts = useSyncExternalStore(subscribeReceipts, snapshotReceipts, () => EMPTY_RECEIPTS);
   return <section id="receipts" aria-labelledby="receipts-title"><h3 id="receipts-title">Recent transaction receipts</h3>
     <p>Receipts are saved in this browser only. Pending transactions are not settled; clearing browser data removes this list.</p>
     {!receipts.length ? <p className="status-note">No transactions submitted from this browser yet.</p> : receipts.map((item) => <ReceiptView key={item.id} receipt={item} />)}
