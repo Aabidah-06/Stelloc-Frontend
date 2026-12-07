@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { WorkspaceShell } from "./workspace-context";
+import { LocaleProvider } from "./i18n";
 import "./styles.css";
 
 export const metadata: Metadata = {
@@ -9,5 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
-  return <html lang="en"><body><WorkspaceShell>{children}</WorkspaceShell></body></html>;
+  return <html lang="en"><body><LocaleProvider><WorkspaceShell>{children}</WorkspaceShell></LocaleProvider></body></html>;
 }

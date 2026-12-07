@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { TransactionReview, type ReviewItem } from "./transaction-review";
 import { DRAFT_EVENT, DRAFT_KEY, trackAllocation } from "./allocation-registry";
 import { signPreparedTransaction, submitSignedTransaction } from "./wallet";
@@ -40,6 +40,11 @@ export function AllocationForm({ account, onCreated }: { account?: string; onCre
   const fields = useMemo(() => parseDraft(stored), [stored]);
   const [step, setStep] = useState(0);
   const [prepared, setPrepared] = useState<Prepared>();
+  const reviewButton = useRef<HTMLButtonElement>(null);
+  const restoreFocus = useRef(false);
+  useEffect(() => {
+    if (!prepared && restoreFocus.current) { reviewButton.current?.focus(); restoreFocus.current = false; }
+  }, [prepared]);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string>();
   const recipients = fields.recipients.split(",").map((item) => item.trim()).filter(Boolean);
@@ -112,11 +117,12 @@ export function AllocationForm({ account, onCreated }: { account?: string; onCre
     try { trackAllocation({ id: fields.allocationId, purpose: fields.purpose.trim(), fundingSource: fields.fundingSource.trim() }); }
     catch { /* Submission succeeded but the browser rejected local shortcut storage. */ }
     clearDraft();
+    restoreFocus.current = true;
     setPrepared(undefined);
     setNotice(`Submitted to Testnet (${result.confirmationState}). Transaction: ${result.transactionHash}. A submission is not proof of settlement.`);
     onCreated?.(prepared.allocationId);
   }
-  if (prepared) return <div className="wizard"><TransactionReview title="Check the actual contract rules before signing" items={prepared.items} onConfirm={sign} onCancel={() => setPrepared(undefined)} /><p className="form-help">The purpose and funding-source labels are local notes; they are not restrictions enforced by the contract.</p></div>;
+  if (prepared) return <div className="wizard"><TransactionReview title="Check the actual contract rules before signing" items={prepared.items} onConfirm={sign} onCancel={() => { restoreFocus.current = true; setPrepared(undefined); }} /><p className="form-help">The purpose and funding-source labels are local notes; they are not restrictions enforced by the contract.</p></div>;
   return <section className="wizard" aria-label="Allocation setup wizard">
     <ol className="wizard-progress" aria-label="Progress">{labels.map((label, index) => <li key={label} aria-current={step === index ? "step" : undefined} className={step === index ? "active" : ""}><span>{index + 1}</span>{label}</li>)}</ol>
     {step < 3 ? <form onSubmit={next} className="wizard-form">
@@ -124,7 +130,7 @@ export function AllocationForm({ account, onCreated }: { account?: string; onCre
       {step === 1 && <><h2>2. Choose token and permitted recipients</h2><label>Stellar token contract<input value={fields.token} onChange={(e) => change("token", e.target.value)} placeholder="C…" spellCheck={false} required /><small>The contract locks the allocation to this Testnet token.</small></label><label>Allowed recipient wallets<input value={fields.recipients} onChange={(e) => change("recipients", e.target.value)} placeholder="G…, G…" spellCheck={false} required /><small>Only listed account addresses may receive payments. Separate several addresses with commas.</small></label><label>Funding source (optional local label)<input value={fields.fundingSource} onChange={(e) => change("fundingSource", e.target.value)} placeholder="For example: Community grant" /><small>Used only to organise your local shortcuts; funding occurs later in a separate transaction.</small></label></>}
       {step === 2 && <><h2>3. Lock in spending and approval rules</h2><label>Largest single payment (token base units)<input type="text" inputMode="numeric" pattern="[0-9]+" value={fields.limit} onChange={(e) => change("limit", e.target.value)} required /><small>The contract rejects any individual payment exceeding this limit.</small></label><label>Independent approver wallet<input value={fields.approver} onChange={(e) => change("approver", e.target.value)} placeholder="G…" spellCheck={false} required /><small>Payment approval must come from a different authorised wallet than the owner.</small></label><label>Expiry ledger<input inputMode="numeric" pattern="[0-9]+" value={fields.expiry} onChange={(e) => change("expiry", e.target.value)} required /><small>After this Stellar ledger, the contract no longer permits spending under this allocation.</small></label></>}
       <div className="wizard-actions">{step > 0 && <button type="button" className="secondary" onClick={() => { setStep((n) => n - 1); setNotice(undefined); }}>Previous</button>}<button type="submit">Continue</button><button type="button" className="secondary" onClick={() => { clearDraft(); setStep(0); setNotice("Local draft cleared."); }}>Clear saved draft</button></div>
-    </form> : <div className="review-screen"><h2>4. Review immutable on-chain rules</h2><p className="network-note">After the creation transaction is signed and confirmed, these restrictions cannot simply be edited in this interface. Confirm every wallet, token and number carefully.</p><dl className="rule-list">{immutableRules.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl><p><strong>Purpose label:</strong> {fields.purpose} (local only). <strong>Funding source:</strong> {fields.fundingSource || "Not specified"} (local only). Neither is a contract spending rule.</p><div className="wizard-actions"><button type="button" className="secondary" onClick={() => setStep(2)}>Edit rules</button><button type="button" disabled={busy} onClick={prepare}>{busy ? "Preparing…" : "Prepare wallet transaction"}</button></div></div>}
+    </form> : <div className="review-screen"><h2>4. Review immutable on-chain rules</h2><p className="network-note">After the creation transaction is signed and confirmed, these restrictions cannot simply be edited in this interface. Confirm every wallet, token and number carefully.</p><dl className="rule-list">{immutableRules.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl><p><strong>Purpose label:</strong> {fields.purpose} (local only). <strong>Funding source:</strong> {fields.fundingSource || "Not specified"} (local only). Neither is a contract spending rule.</p><div className="wizard-actions"><button type="button" className="secondary" onClick={() => setStep(2)}>Edit rules</button><button type="button" ref={reviewButton} disabled={busy} onClick={prepare}>{busy ? "Preparing…" : "Prepare wallet transaction"}</button></div></div>}
     {notice && <p className="status-note" role="status">{notice}</p>}
   </section>;
 }
