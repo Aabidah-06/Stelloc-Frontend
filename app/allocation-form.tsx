@@ -108,7 +108,9 @@ export function AllocationForm({ account, onCreated }: { account?: string; onCre
   async function sign() {
     if (!prepared || !account) return;
     const result = await submitSignedTransaction(await signPreparedTransaction(prepared.xdr, account));
-    trackAllocation({ id: fields.allocationId, purpose: fields.purpose.trim(), fundingSource: fields.fundingSource.trim() });
+    if (result.confirmationState === "failed") throw new Error("The Testnet transaction failed. Your draft remains saved so you can inspect the error and retry.");
+    try { trackAllocation({ id: fields.allocationId, purpose: fields.purpose.trim(), fundingSource: fields.fundingSource.trim() }); }
+    catch { /* Submission succeeded but the browser rejected local shortcut storage. */ }
     clearDraft();
     setPrepared(undefined);
     setNotice(`Submitted to Testnet (${result.confirmationState}). Transaction: ${result.transactionHash}. A submission is not proof of settlement.`);

@@ -49,6 +49,7 @@ export function PaymentWorkflow({ account, allocationId, mode = "request" }: { a
   async function sign() {
     if (!draft || !account) return;
     const result = await submitSignedTransaction(await signPreparedTransaction(draft.xdr, account));
+    if (result.confirmationState === "failed") throw new Error("Testnet rejected this transaction. The request has not settled.");
     setNotice(`Submitted to Testnet (${result.confirmationState}). Proof: ${result.transactionHash}. Check confirmation before treating it as settled.`);
     setDraft(undefined);
   }
